@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UGS Files</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;font-family:Arial,sans-serif;color:#fff;background:linear-gradient(135deg,#2e3244,#36224b)}
+.sidebar{position:fixed;inset:0 auto 0 0;width:100px;padding:18px 10px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;background:#0005;backdrop-filter:blur(10px);box-shadow:2px 0 10px #0005;z-index:2}
+.sidebar-btn{min-height:58px;border:0;border-radius:9px;background:#5986da;color:white;font-weight:bold;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:.2s}
+.sidebar-btn:hover{background:#79aadb;transform:scale(1.04)}.sidebar-btn.active{background:#8bb8f5;box-shadow:0 0 0 2px #ffffff40}.ico{font-size:20px}
+main{margin-left:100px;padding:30px;width:calc(100% - 100px)}header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}h1{margin:0;font-size:34px}.sub{color:#ffffffad;margin-top:7px;font-size:14px}
+input[type=search]{width:min(320px,100%);padding:12px 14px;border:1px solid #ffffff30;border-radius:10px;background:#0003;color:white;font-size:14px;outline:none}input::placeholder{color:#ffffff90}
+.toolbar{display:flex;gap:10px;margin-bottom:20px}.action{padding:10px 14px;border:1px solid #ffffff25;border-radius:9px;background:#5986da;color:white;font-weight:bold;cursor:pointer}.action:hover{background:#79aadb}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:15px}.card{padding:17px;min-height:140px;border:1px solid #ffffff20;border-radius:13px;background:#0003}.file-icon{font-size:30px;margin-bottom:12px}.name{font-weight:bold;overflow-wrap:anywhere}.meta{font-size:12px;color:#ffffff90;margin-top:7px}.empty{grid-column:1/-1;padding:30px;text-align:center;border:1px dashed #ffffff50;border-radius:12px;color:#ffffffb0}
+@media(max-width:600px){.sidebar{width:76px;padding:12px 7px}.sidebar-btn{font-size:10px;min-height:52px}main{margin-left:76px;width:calc(100% - 76px);padding:20px 14px}h1{font-size:27px}}
+</style>
+</head>
+<body>
+<nav class="sidebar" aria-label="Navigation">
+<button class="sidebar-btn active" data-page="home"><span class="ico">⌂</span>Home</button>
+<button class="sidebar-btn" data-page="files"><span class="ico">📁</span>Files</button>
+<button class="sidebar-btn" data-page="games"><span class="ico">🎮</span>Games</button>
+<button class="sidebar-btn" data-page="images"><span class="ico">🖼️</span>Images</button>
+<button class="sidebar-btn" data-page="settings"><span class="ico">⚙️</span>Settings</button>
+<button class="sidebar-btn" data-page="about"><span class="ico">ⓘ</span>About</button>
+</nav>
+<main>
+<header><div><h1 id="title">UGS Files</h1><div class="sub" id="subtitle">Your file space, all in one place.</div></div><input id="search" type="search" placeholder="Search files..."></header>
+<div class="toolbar"><button class="action" id="add">＋ Add files</button><button class="action" id="clear">Clear search</button></div>
+<section class="grid" id="grid">
+<article class="card" data-name="Welcome folder"><div class="file-icon">📁</div><div class="name">Welcome folder</div><div class="meta">Example folder · Demo item</div></article>
+<article class="card" data-name="Getting started.txt"><div class="file-icon">📄</div><div class="name">Getting started.txt</div><div class="meta">Text file · Demo item</div></article>
+<article class="card" data-name="Pictures"><div class="file-icon">🖼️</div><div class="name">Pictures</div><div class="meta">Image folder · Demo item</div></article>
+<div class="empty" id="empty" hidden>No matching files found.</div>
+</section><input id="picker" type="file" multiple hidden>
+</main>
+<script>
+const pages={home:["UGS Files","Your file space, all in one place."],files:["My Files","Browse your files and folders."],games:["Games","Your game collection."],images:["Images","A place for your pictures."],settings:["Settings","Manage your UGS Files experience."],about:["About UGS Files","A simple file-library interface."]};
+document.querySelectorAll(".sidebar-btn").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".sidebar-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");title.textContent=pages[b.dataset.page][0];subtitle.textContent=pages[b.dataset.page][1]}));
+const search=document.getElementById("search"),grid=document.getElementById("grid"),empty=document.getElementById("empty");
+function filter(){let n=0;grid.querySelectorAll(".card").forEach(c=>{c.hidden=!c.dataset.name.toLowerCase().includes(search.value.trim().toLowerCase());if(!c.hidden)n++});empty.hidden=n!==0}
+search.addEventListener("input",filter);document.getElementById("clear").onclick=()=>{search.value="";filter()};
+document.getElementById("add").onclick=()=>document.getElementById("picker").click();
+document.getElementById("picker").addEventListener("change",e=>{for(const f of e.target.files){const c=document.createElement("article");c.className="card";c.dataset.name=f.name;const i=document.createElement("div");i.className="file-icon";i.textContent=f.type.startsWith("image/")?"🖼️":"📄";const n=document.createElement("div");n.className="name";n.textContent=f.name;const m=document.createElement("div");m.className="meta";m.textContent="Selected locally · "+(f.size/1024).toFixed(1)+" KB";c.append(i,n,m);grid.insertBefore(c,empty)}filter();e.target.value=""});
+</script>
+</body></html>
